@@ -1,0 +1,23 @@
+{
+  "name": "rfof-multichain-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stateless MCP and REST read-only blockchain status worker",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test",
+    "audit": "npm audit --audit-level=high"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  },
+  "overrides": {
+    "ws": "8.23.1"
+  }
+}
