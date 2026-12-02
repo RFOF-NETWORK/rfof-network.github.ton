@@ -53,7 +53,7 @@ function originForRequest(request, env) {
 function unauthorized(request, env, origin) {
     const expected = String(env.MCP_BEARER_TOKEN || '');
     if (!expected) {
-        return null;
+        return jsonResponse(503, { error: 'access_control_not_configured' }, origin);
     }
     const authorization = request.headers.get('Authorization') || '';
     const bearerPrefix = 'Bearer ';

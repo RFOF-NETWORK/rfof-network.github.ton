@@ -4,7 +4,6 @@ const textEncoder = new TextEncoder();
 const USERS_KEY = 'rfof_auth_users_v1';
 const SESSION_KEY = 'rfof_auth_session_v1';
 const LOGS_KEY = 'rfof_auth_logs_v1';
-const OAUTH_STATE_KEY = 'rfof_auth_oauth_state_v1';
 const CHAT_KEY = 'rfof_auth_chat_v1';
 const CHAT_USAGE_KEY = 'rfof_auth_chat_usage_v1';
 const CHAT_AUTONOMY_KEY = 'rfof_auth_chat_autonomy_v1';
@@ -104,58 +103,6 @@ function normalizeOAuthProvider(providerInput) {
         throw new Error('Unbekannter OAuth2-Provider.');
     }
     return provider;
-}
-
-function normalizeOauthStateStore(value) {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        return {};
-    }
-
-    const normalized = {};
-    Object.entries(value).forEach(([key, entry]) => {
-        if (!entry || typeof entry !== 'object') {
-            return;
-        }
-
-        try {
-            if (typeof entry.provider === 'string') {
-                normalized[String(key)] = {
-                    provider: normalizeOAuthProvider(entry.provider),
-                    createdAt: Number(entry.createdAt) || 0,
-                    expiresAt: Number(entry.expiresAt) || 0
-                };
-                return;
-            }
-
-            if (typeof entry.token === 'string') {
-                normalized[entry.token] = {
-                    provider: normalizeOAuthProvider(key),
-                    createdAt: Number(entry.createdAt) || 0,
-                    expiresAt: Number(entry.expiresAt) || 0
-                };
-            }
-        } catch {
-            // Ignoriere ungültige oder veraltete State-Einträge.
-        }
-    });
-
-    return normalized;
-}
-
-function buildOauthUsername(profile, provider, subject) {
-    const candidates = [
-        profile?.username,
-        profile?.preferredUsername,
-        profile?.email ? String(profile.email).split('@')[0] : '',
-        `${provider}_${subject}`.replace(/[^A-Za-z0-9._@-]/g, '')
-    ];
-    for (const candidate of candidates) {
-        const sanitized = sanitizeUsername(candidate);
-        if (sanitized) {
-            return sanitized;
-        }
-    }
-    return `${provider}_${String(subject).slice(0, 12)}`.replace(/[^A-Za-z0-9._@-]/g, '');
 }
 
 export function createMemoryStorage() {
@@ -319,14 +266,6 @@ export class AuthManager {
 
     saveLogs(logs) {
         this.storage.setItem(LOGS_KEY, JSON.stringify(logs.slice(0, LOG_LIMIT)));
-    }
-
-    getOauthState() {
-        return normalizeOauthStateStore(safeJsonParse(this.storage.getItem(OAUTH_STATE_KEY), {}));
-    }
-
-    saveOauthState(value) {
-        this.storage.setItem(OAUTH_STATE_KEY, JSON.stringify(normalizeOauthStateStore(value)));
     }
 
     getChatStore() {
@@ -593,79 +532,6 @@ export class AuthManager {
         return (Array.isArray(autonomyStore[session.username]) ? autonomyStore[session.username] : []).map((entry) => ({ ...entry }));
     }
 
-    createOAuthState(providerInput) {
-        const provider = normalizeOAuthProvider(providerInput);
-        const token = createCsrfToken(24);
-        const oauthState = this.getOauthState();
-        const nowValue = this.now();
-        oauthState[token] = {
-            provider,
-            createdAt: this.now(),
-            expiresAt: nowValue + (10 * 60 * 1000)
-        };
-        this.saveOauthState(oauthState);
-        return token;
-    }
-
-    consumeOAuthState(providerInput, stateToken) {
-        const provider = normalizeOAuthProvider(providerInput);
-        const oauthState = this.getOauthState();
-        const nowValue = this.now();
-        let updated = false;
-
-        Object.entries(oauthState).forEach(([token, entry]) => {
-            if (entry.expiresAt <= nowValue) {
-                delete oauthState[token];
-                updated = true;
-            }
-        });
-
-        const token = String(stateToken ?? '').trim();
-        const current = oauthState[token];
-        if (!current || current.provider !== provider) {
-            if (updated) {
-                this.saveOauthState(oauthState);
-            }
-            throw new Error('OAuth2 Callback-State ungültig oder abgelaufen.');
-        }
-        delete oauthState[token];
-        this.saveOauthState(oauthState);
-        return true;
-    }
-
-    buildOAuthAuthorizationUrl(providerInput, options = {}) {
-        const provider = normalizeOAuthProvider(providerInput);
-        const {
-            clientId = options.clientId || `demo-${provider}-client`,
-            redirectUri = options.redirectUri || 'https://example.invalid/oauth/callback',
-            state
-        } = options;
-
-        const REAL_ENDPOINTS = {
-            github: 'https://github.com/login/oauth/authorize',
-            google: 'https://accounts.google.com/o/oauth2/v2/auth',
-            microsoft: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'
-        };
-        const DEFAULT_SCOPES = {
-            github: 'read:user user:email',
-            google: 'openid profile email',
-            microsoft: 'openid profile email'
-        };
-
-        const endpoint = REAL_ENDPOINTS[provider] || `https://oauth.${provider}.com/authorize`;
-        const scope = options.scope || DEFAULT_SCOPES[provider] || 'openid profile email';
-        const callbackState = state || this.createOAuthState(provider);
-
-        const params = new URLSearchParams({
-            client_id: clientId,
-            redirect_uri: redirectUri,
-            response_type: 'code',
-            scope,
-            state: callbackState
-        });
-        return `${endpoint}?${params.toString()}`;
-    }
-
     async register(usernameInput, password, confirmPassword) {
         const username = sanitizeUsername(usernameInput);
         if (!username) {
@@ -762,113 +628,6 @@ export class AuthManager {
             session,
             passwordMaterial: hashes.sha512
         };
-    }
-
-    async loginWithOAuth(providerInput, profile = {}) {
-        const provider = normalizeOAuthProvider(providerInput);
-        const oauthSubject = String(profile.subject || profile.code || profile.id || '').trim() || createCsrfToken(10);
-        const users = this.getUsers();
-        const activeSession = this.getSession();
-        const nowIsoValue = isoNow(this.now);
-        const targetUsername = activeSession?.username || sanitizeUsername(profile.username) || sanitizeUsername(profile.email ? String(profile.email).split('@')[0] : '');
-        const linkedUsers = users
-            .map((entry, index) => ({ entry, index }))
-            .filter(({ entry }) => entry.oauthLinks?.[provider]?.subject === oauthSubject);
-
-        let user = null;
-        let userIndex = -1;
-
-        if (linkedUsers.length > 1) {
-            this._appendLog('OAUTH_LOGIN', 'failed', activeSession?.username || targetUsername || 'anonymous', `${provider} Konto mehrfach verknüpft`);
-            throw new Error('Dieses OAuth2-Konto ist mehrfach verknüpft. Bitte die Verknüpfungen bereinigen.');
-        }
-
-        if (activeSession?.username) {
-            userIndex = users.findIndex((entry) => entry.username === targetUsername);
-            if (userIndex >= 0) {
-                user = users[userIndex];
-            }
-        }
-
-        if (linkedUsers.length === 1) {
-            const linkedUser = linkedUsers[0];
-            if (activeSession?.username && linkedUser.entry.username !== activeSession.username) {
-                this._appendLog('OAUTH_LOGIN', 'failed', activeSession.username, `${provider} Konto bereits mit ${linkedUser.entry.username} verknüpft`);
-                throw new Error('Dieses OAuth2-Konto ist bereits mit einem anderen Benutzer verknüpft.');
-            }
-            if (!user) {
-                user = linkedUser.entry;
-                userIndex = linkedUser.index;
-            }
-        }
-
-        if (!user && targetUsername) {
-            userIndex = users.findIndex((entry) => entry.username === targetUsername);
-            if (userIndex >= 0) {
-                user = users[userIndex];
-            }
-        }
-
-        if (!user) {
-            const username = buildOauthUsername(profile, provider, oauthSubject);
-            const role = users.length === 0 ? 'admin' : 'user';
-            user = {
-                username,
-                salt: null,
-                passwordHash: null,
-                hashAlgorithm: 'OAuth2 only',
-                role,
-                authRoutes: ['oauth2'],
-                oauthLinks: {},
-                failedAttempts: 0,
-                lockUntil: 0,
-                createdAt: nowIsoValue,
-                updatedAt: nowIsoValue,
-                secureNote: null
-            };
-            users.push(user);
-            userIndex = users.length - 1;
-        }
-
-        user.oauthLinks = user.oauthLinks || {};
-        user.oauthLinks[provider] = {
-            subject: oauthSubject,
-            email: profile.email || null,
-            displayName: profile.displayName || null,
-            linkedAt: nowIsoValue
-        };
-        const routeSet = new Set(user.authRoutes || []);
-        routeSet.add('oauth2');
-        if (user.passwordHash) {
-            routeSet.add('system');
-        }
-        user.authRoutes = [...routeSet];
-        user.updatedAt = nowIsoValue;
-        users[userIndex] = user;
-        this.saveUsers(users);
-
-        const session = this._createSession(user, { authRoute: 'oauth2', authProvider: provider });
-        this._appendLog('OAUTH_LOGIN', 'success', user.username, `${provider} verbunden`);
-        return {
-            user,
-            session,
-            provider
-        };
-    }
-
-    async completeOAuthCallback(providerInput, callbackPayload = {}) {
-        const provider = normalizeOAuthProvider(providerInput);
-        if (callbackPayload.error) {
-            this._appendLog('OAUTH_LOGIN', 'failed', 'anonymous', `${provider}: ${callbackPayload.error}`);
-            throw new Error(`OAuth2 Fehler: ${callbackPayload.error}`);
-        }
-        this.consumeOAuthState(provider, callbackPayload.state);
-        return this.loginWithOAuth(provider, {
-            code: callbackPayload.code,
-            username: callbackPayload.username,
-            email: callbackPayload.email,
-            displayName: callbackPayload.displayName
-        });
     }
 
     logout(csrfToken, reason = 'Benutzer Logout') {
@@ -1323,8 +1082,6 @@ export const authConfig = {
     usersKey: USERS_KEY,
     sessionKey: SESSION_KEY,
     logsKey: LOGS_KEY,
-    oauthStateKey: OAUTH_STATE_KEY,
-    oauthProviders: OAUTH_PROVIDERS,
     sessionTimeoutMs: SESSION_TIMEOUT_MS,
     lockoutMs: LOCKOUT_MS,
     maxFailedAttempts: MAX_FAILED_ATTEMPTS,

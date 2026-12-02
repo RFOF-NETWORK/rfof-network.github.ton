@@ -15,11 +15,13 @@ production contracts or a token/bridge implementation.
 | `contracts/tact/` | Tact legacy reference source | See the Tact status below |
 | `tools/github_repo.py` | Safe public GitHub clone and fast-forward CLI | `python -m unittest discover -s tools -p 'test_*.py'` |
 | `tools/rust/repo-update/` | Rust host-side GitHub clone updater | `cargo test --manifest-path tools/rust/repo-update/Cargo.toml` |
+| `services/mcp/` | Stateless read-only MCP and REST status service for configured Bitcoin/Ethereum/TON RPCs | `npm ci && npm test && npm audit --audit-level=high` |
 
-CI checks the React build, compiles the Tolk and FunC examples, audits the
-installed Node dependencies, and runs the Python and Rust tests. GitHub Pages
-deploys the React app beneath `/ton-connect/` and publishes its manifest and
-PNG icon with the built assets.
+CI checks the React build and MCP Worker bundle, compiles the Tolk and FunC
+examples, audits installed Node dependencies, and runs the Python and Rust
+tests. GitHub Pages deploys the React app beneath `/ton-connect/` and publishes
+its manifest and PNG icon with the built assets. The MCP Worker is deployed
+separately by an operator and is not published by GitHub Pages.
 
 ## TON Connect behavior and setup
 
@@ -41,11 +43,32 @@ and profile load/save still requires a deployed HTTPS API. Neither an App slug
 nor a backend endpoint is invented or committed here. Keep App secrets and
 profile credentials server-side.
 
+The static site's GitHub, Google, and Microsoft OAuth callback simulation has
+been removed. Provider buttons now fail closed until a server-side callback,
+token verification, and session backend have been deployed and registered.
+Browser-stored Client-IDs were removed because they did not make the OAuth
+flow real. See [`OAUTH2-SETUP.md`](../OAUTH2-SETUP.md).
+
 Likewise, this workspace does not implement Spider Cloud/InterBOxSpiderWeb,
 TON-Coin token operations, or a TGRAM bridge. Those require the canonical
 contract addresses, bridge/API protocol, network configuration, and security
 requirements; a wallet-connect button is not a bridge or blockchain
 integration.
+
+## Read-only MCP and chain status
+
+`services/mcp/` is a separate Cloudflare Worker using the official MCP v2 SDK.
+It exposes only fixed read operations: Bitcoin Core `getblockchaininfo`,
+Ethereum `eth_chainId`/`eth_blockNumber`/`eth_syncing`, and TON Center
+`masterchainInfo`. RPC URLs are operator configuration, never request inputs.
+No wallet keys, transaction signing, broadcasting, mining, or consensus changes
+are included. Bitcoin and Ethereum status remain unavailable until the
+operator configures HTTPS providers; no API keys, endpoint URLs, or Cloudflare
+credentials were supplied.
+
+See [`MCP-RPC.md`](MCP-RPC.md) for deployment steps and a review of public
+TGRAM, TON-Coin, AbilityChain, and ton-org MCP projects. Their code was not
+copied or modified.
 
 ## Contracts and language status
 
@@ -90,3 +113,9 @@ private-repository authentication.
 - [Tact compiler status and installation](https://github.com/tact-lang/tact)
 - [React documentation](https://react.dev/learn) · [Vite guide](https://vite.dev/guide/)
 - [Rust Cargo book](https://doc.rust-lang.org/cargo/)
+- [MCP Streamable HTTP specification (2026-07-28)](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
+- [Cloudflare remote MCP Worker guide](https://developers.cloudflare.com/agents/model-context-protocol/guides/remote-mcp-server/)
+- [GitHub OAuth authorization](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps)
+- [Google OAuth web-server flow](https://developers.google.com/identity/protocols/oauth2/web-server)
+- [Microsoft authorization-code flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow)
+- [TON Center API v3 masterchain info](https://docs.ton.org/api/v3/blockchain-data/get-masterchain-info)

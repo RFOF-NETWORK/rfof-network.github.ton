@@ -32,6 +32,9 @@ The React TON Connect starter, Tolk/FunC compiler examples, Tact compatibility
 note, and Python/Rust repository tools are documented in
 [`TON-WORKSPACE.md`](TON-WORKSPACE.md).
 
+The separately deployed read-only MCP/RPC Worker, its provider configuration,
+and security limits are documented in [`MCP-RPC.md`](MCP-RPC.md).
+
 ---
 
 # API Dokumentation
@@ -44,6 +47,9 @@ note, and Python/Rust repository tools are documented in
 - `verify_jwt(token, secret)`
 - `build_google_oauth2(...)`
 - `build_github_oauth2(...)`
+
+These are configuration helpers, not a deployed OAuth callback or identity
+provider integration. See [`OAUTH2-SETUP.md`](../OAUTH2-SETUP.md).
 
 ## Cryptography (`crypto_utils.py`)
 

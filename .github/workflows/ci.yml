@@ -106,3 +106,28 @@ jobs:
 
       - name: Test Rust GitHub repository updater
         run: cargo test --locked --manifest-path tools/rust/repo-update/Cargo.toml
+
+  mcp-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: services/mcp/package-lock.json
+
+      - name: Install MCP Worker dependencies
+        run: npm ci --prefix services/mcp
+
+      - name: Audit MCP Worker dependencies
+        run: npm audit --prefix services/mcp --audit-level=high
+
+      - name: Test MCP and RPC status handlers
+        run: npm test --prefix services/mcp
+
+      - name: Bundle Cloudflare Worker
+        run: npm run deploy --prefix services/mcp -- --dry-run

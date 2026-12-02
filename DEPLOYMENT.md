@@ -39,6 +39,13 @@ Im GitHub-Repository → **Actions** → **Deploy Docs and Demo to GitHub Pages*
 Für den reinen Front-end-Build werden keine Secrets benötigt.
 Python-Module (Auth, Web3) benötigen `.env` – siehe `.env.example`.
 
+The read-only MCP/RPC Worker in `services/mcp/` is a separate Cloudflare
+deployment. It needs operator-provided HTTPS RPC endpoints and Cloudflare's
+secret store for provider credentials and its required MCP bearer token. No
+endpoint, token, or Cloudflare account details
+are committed. See [`docs/MCP-RPC.md`](docs/MCP-RPC.md) for configuration and
+security requirements.
+
 ## Voraussetzungen
 
 | Tool | Version |

@@ -493,27 +493,27 @@
                 <div class="split" style="justify-content: space-between; align-items: center;">
                     <div>
                         <h2>Benutzerzugang</h2>
-                        <p>OAuth2 (GitHub/Google/Microsoft) plus System-Account Login/Registrierung. Trage Client-IDs in Einstellungen → Verknüpfte Accounts ein für echtes OAuth2.</p>
+                        <p>Lokaler System-Account-Prototyp. GitHub-, Google- und Microsoft-Anmeldung bleibt deaktiviert, bis ein sicherer serverseitiger OAuth-Callback konfiguriert ist.</p>
                     </div>
                     <div class="status-badge"><span id="sessionDot" class="dot"></span><span id="sessionState">Nicht angemeldet</span></div>
                 </div>
 
                 <div class="oauth-grid" aria-label="OAuth2 Provider Auswahl">
-                    <button id="oauthGithub" type="button" class="oauth-button secondary">
+                    <button id="oauthGithub" type="button" class="oauth-button secondary" disabled>
                         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.65 0 8.15c0 3.6 2.29 6.66 5.47 7.74.4.08.55-.18.55-.39 0-.2-.01-.86-.01-1.57-2.01.38-2.53-.5-2.69-.95-.09-.24-.48-.95-.82-1.14-.28-.16-.68-.55-.01-.56.63-.01 1.08.59 1.23.83.72 1.23 1.86.88 2.31.67.07-.54.28-.88.5-1.08-1.78-.21-3.64-.92-3.64-4.08 0-.9.31-1.64.82-2.22-.08-.21-.36-1.05.08-2.19 0 0 .67-.22 2.2.85.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.07 2.2-.85 2.2-.85.44 1.14.16 1.98.08 2.19.51.58.82 1.32.82 2.22 0 3.17-1.87 3.87-3.65 4.08.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.14.47.55.39A8.17 8.17 0 0 0 16 8.15C16 3.65 12.42 0 8 0Z"/></svg>
-                        GitHub
+                        GitHub · Backend erforderlich
                     </button>
-                    <button id="oauthGoogle" type="button" class="oauth-button secondary">
+                    <button id="oauthGoogle" type="button" class="oauth-button secondary" disabled>
                         <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#EA4335" d="M9 7.2v3.7h5.3c-.2 1.2-1.4 3.6-5.3 3.6-3.2 0-5.7-2.6-5.7-5.8s2.5-5.8 5.7-5.8c1.8 0 3 .8 3.7 1.5l2.5-2.4C13.6.9 11.5 0 9 0 4 0 0 4 0 9s4 9 9 9c5.2 0 8.6-3.6 8.6-8.7 0-.6-.1-1.1-.2-1.6H9Z"/></svg>
-                        Google
+                        Google · Backend erforderlich
                     </button>
-                    <button id="oauthMicrosoft" type="button" class="oauth-button secondary">
+                    <button id="oauthMicrosoft" type="button" class="oauth-button secondary" disabled>
                         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#F35325" d="M0 0h7v7H0z"/><path fill="#81BC06" d="M9 0h7v7H9z"/><path fill="#05A6F0" d="M0 9h7v7H0z"/><path fill="#FFBA08" d="M9 9h7v7H9z"/></svg>
-                        Microsoft
+                        Microsoft · Backend erforderlich
                     </button>
                 </div>
-                <p class="oauth-helper">Wenn du keinen OAuth2-Button nutzt, verwende <strong>System Account</strong> zum Registrieren oder Einloggen.</p>
-                <p id="oauthCallbackState" class="oauth-helper">OAuth2: Bereit. Klicke einen Provider-Button für echtes OAuth2-Login.</p>
+                <p class="oauth-helper">Provider-Anmeldung ist nicht eingerichtet. Client-Secrets und Token-Austausch müssen auf einem HTTPS-Backend liegen; lokale Konten sind nur Browser-Demodaten.</p>
+                <p id="oauthCallbackState" class="oauth-helper">OAuth2 deaktiviert: Es wird kein Autorisierungscode als Identität akzeptiert.</p>
 
                 <div class="tab-row" style="margin-top: 18px;">
                     <button id="showLogin" type="button" class="active">System Account Login</button>
@@ -584,7 +584,7 @@
                     <li>Manueller Test: Admin registrieren → ausloggen → fünfmal falsches Passwort → Sperrlog prüfen.</li>
                     <li>Node-Tests: <code>node --test auth.test.mjs</code></li>
                     <li>Bestehende Python-Tests: <code>python test_tokenizers.py</code></li>
-                    <li>OAuth2 Demo-Test: GitHub/Google/Microsoft Button klicken → Callback wird simuliert → Session aktiv.</li>
+                    <li>OAuth2: Buttons müssen ohne serverseitige Provider-Konfiguration eine Anmeldung verweigern.</li>
                     <li>System Account Test: Konto anlegen, anmelden, Passwort-Stärke prüfen und Secure Note AES-256 speichern.</li>
                     <li>Admin Test: Audit Logs ansehen/exportieren und User-Übersicht im Admin Panel prüfen.</li>
                     <li>2FA-Hinweis: Ohne Backend wird hier nur ein Upgrade-Hinweis angezeigt, keine echte zweite Faktor-Verifikation.</li>
@@ -943,37 +943,18 @@
         <div class="tab-pane" id="settingsOauth">
             <p>Verknüpfte OAuth2-Provider:</p>
             <ul id="oauthProviderList" style="list-style:none;padding:0;display:grid;gap:8px;"></ul>
-            <h3 style="margin-top:18px;margin-bottom:8px;">⚙️ OAuth2 Client-IDs konfigurieren</h3>
+            <h3 style="margin-top:18px;margin-bottom:8px;">OAuth2 Backend erforderlich</h3>
             <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">
-                Trage hier die Client-IDs deiner OAuth2-Apps ein. Sie werden sicher in deinem Browser gespeichert.
-                Redirect-URI: <code id="oauthRedirectUriDisplay">–</code>
+                Diese statische GitHub-Pages-App tauscht keine OAuth-Codes aus. Client-IDs und Secrets gehören in den Backend-Secret-Store, nicht in Browser-Speicher.
+                Provider-Buttons bleiben deaktiviert, bis der dokumentierte HTTPS-Callback bereitsteht.
             </p>
-            <div class="form-grid stack" style="max-width:480px;">
-                <div>
-                    <label for="oauthClientIdGithub">GitHub Client-ID</label>
-                    <input id="oauthClientIdGithub" type="text" autocomplete="off" maxlength="64" placeholder="Ghxxxxxxxxxxxx">
-                </div>
-                <div>
-                    <label for="oauthClientIdGoogle">Google Client-ID</label>
-                    <input id="oauthClientIdGoogle" type="text" autocomplete="off" maxlength="128" placeholder="xxxx.apps.googleusercontent.com">
-                </div>
-                <div>
-                    <label for="oauthClientIdMicrosoft">Microsoft Application-ID (Client-ID)</label>
-                    <input id="oauthClientIdMicrosoft" type="text" autocomplete="off" maxlength="64" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
-                </div>
-                <button type="button" id="oauthSaveClientIds">Speichern</button>
-                <p id="oauthClientIdStatus" class="oauth-helper" style="margin-top:4px;"></p>
-            </div>
             <details style="margin-top:16px;">
                 <summary style="cursor:pointer;font-weight:600;font-size:0.88rem;">📖 Anleitung: OAuth2-App erstellen</summary>
                 <div style="font-size:0.82rem;color:var(--muted);margin-top:8px;line-height:1.6;">
-                    <p><strong>GitHub:</strong> Settings → Developer settings → OAuth Apps → New OAuth App<br>
-                    Homepage URL: <code>https://RFOF-NETWORK.github.io/rfof-network.github.ton/</code><br>
-                    Authorization callback URL: (gleiche URL)</p>
-                    <p><strong>Google:</strong> console.cloud.google.com → APIs &amp; Services → Credentials → Create OAuth 2.0 Client ID<br>
-                    Authorized redirect URIs: (gleiche URL)</p>
-                    <p><strong>Microsoft:</strong> portal.azure.com → App registrations → New registration<br>
-                    Redirect URI: Single-page application → (gleiche URL)</p>
+                    <p><strong>GitHub:</strong> Benutzerautorisierung/OAuth-Callback und GitHub-App-Installation sind unterschiedliche Abläufe.</p>
+                    <p><strong>Google:</strong> Webserver-OAuth benötigt serverseitigen Codeaustausch und OIDC-ID-Token-Prüfung.</p>
+                    <p><strong>Microsoft:</strong> Authorization-Code-Flow verwendet State, OIDC-Nonce und PKCE.</p>
+                    <p>Die Callback-URI muss auf den später bereitgestellten HTTPS-Backend-Endpunkt zeigen, nicht auf diese statische Seite.</p>
                 </div>
             </details>
         </div>
@@ -1180,12 +1161,6 @@
             oauthGoogle: document.getElementById('oauthGoogle'),
             oauthMicrosoft: document.getElementById('oauthMicrosoft'),
             oauthCallbackState: document.getElementById('oauthCallbackState'),
-            oauthClientIdGithub: document.getElementById('oauthClientIdGithub'),
-            oauthClientIdGoogle: document.getElementById('oauthClientIdGoogle'),
-            oauthClientIdMicrosoft: document.getElementById('oauthClientIdMicrosoft'),
-            oauthSaveClientIds: document.getElementById('oauthSaveClientIds'),
-            oauthClientIdStatus: document.getElementById('oauthClientIdStatus'),
-            oauthRedirectUriDisplay: document.getElementById('oauthRedirectUriDisplay'),
             loginForm: document.getElementById('loginForm'),
             registerForm: document.getElementById('registerForm'),
             registerPassword: document.getElementById('registerPassword'),
@@ -1362,59 +1337,21 @@
             URL.revokeObjectURL(url);
         }
 
-        const OAUTH_CLIENT_ID_KEYS = {
-            github: 'rfof_oauth_client_id_github',
-            google: 'rfof_oauth_client_id_google',
-            microsoft: 'rfof_oauth_client_id_microsoft'
-        };
-
-        function getOAuthClientId(provider) {
-            return localStorage.getItem(OAUTH_CLIENT_ID_KEYS[provider] || '') || '';
-        }
-
-        async function startOAuthFlow(provider) {
-            const clientId = getOAuthClientId(provider);
-            const redirectUri = `${window.location.origin}${window.location.pathname}`;
-
-            if (!clientId) {
-                showBanner('info', `Keine Client-ID für ${provider} konfiguriert. Bitte in Einstellungen → Verknüpfte Accounts eintragen.`);
-                elements.oauthCallbackState.textContent = `${provider}: Client-ID fehlt. Bitte in Einstellungen konfigurieren.`;
-                return;
-            }
-
-            const stateToken = auth.createOAuthState(provider);
-            const authUrl = auth.buildOAuthAuthorizationUrl(provider, {
-                clientId,
-                redirectUri,
-                state: stateToken
-            });
-            elements.oauthCallbackState.textContent = `${provider} OAuth2 Redirect wird initiiert…`;
-            // Navigate to the real provider login page
-            window.location.href = authUrl;
-        }
-
-        // Keep legacy name for any external references
-        async function startOAuthDemoFlow(provider) {
-            return startOAuthFlow(provider);
+        function startOAuthFlow(provider) {
+            const message = `${provider} OAuth ist nicht konfiguriert. Ein sicherer HTTPS-Backend-Callback ist erforderlich; diese Seite authentifiziert keine Provider-Konten.`;
+            elements.oauthCallbackState.textContent = message;
+            showBanner('info', message);
         }
 
         async function handleOAuthCallbackFromUrl() {
             const params = new URLSearchParams(window.location.search);
-            const provider = params.get('oauth_provider');
-            const code = params.get('code');
-            const stateToken = params.get('state');
-            const oauthError = params.get('error');
-            if (!provider || (!code && !oauthError)) {
+            if (!params.has('code') && !params.has('error')) {
                 return;
             }
-            await auth.completeOAuthCallback(provider, {
-                code,
-                state: stateToken,
-                error: oauthError
-            });
-            elements.oauthCallbackState.textContent = `OAuth2 Callback verarbeitet (${provider}).`;
             window.history.replaceState({}, '', window.location.pathname);
-            showBanner('success', `${provider} OAuth2 Login erfolgreich.`);
+            const message = 'OAuth-Callback verworfen: Es ist kein serverseitiger Code-Austausch konfiguriert.';
+            elements.oauthCallbackState.textContent = message;
+            showBanner('error', message);
         }
 
         function renderSession() {
@@ -1516,39 +1453,6 @@
         elements.themeToggle.addEventListener('click', () => {
             const nextTheme = state.theme === 'light' ? 'dark' : state.theme === 'dark' ? '' : 'light';
             setTheme(nextTheme);
-        });
-
-        // OAuth Client-ID save
-        if (elements.oauthRedirectUriDisplay) {
-            elements.oauthRedirectUriDisplay.textContent =
-                `${window.location.origin}${window.location.pathname}`;
-        }
-        if (elements.oauthClientIdGithub) {
-            elements.oauthClientIdGithub.value =
-                localStorage.getItem('rfof_oauth_client_id_github') || '';
-        }
-        if (elements.oauthClientIdGoogle) {
-            elements.oauthClientIdGoogle.value =
-                localStorage.getItem('rfof_oauth_client_id_google') || '';
-        }
-        if (elements.oauthClientIdMicrosoft) {
-            elements.oauthClientIdMicrosoft.value =
-                localStorage.getItem('rfof_oauth_client_id_microsoft') || '';
-        }
-        elements.oauthSaveClientIds?.addEventListener('click', () => {
-            const gh = (elements.oauthClientIdGithub?.value || '').trim();
-            const go = (elements.oauthClientIdGoogle?.value || '').trim();
-            const ms = (elements.oauthClientIdMicrosoft?.value || '').trim();
-            if (gh) { localStorage.setItem('rfof_oauth_client_id_github', gh); }
-            else { localStorage.removeItem('rfof_oauth_client_id_github'); }
-            if (go) { localStorage.setItem('rfof_oauth_client_id_google', go); }
-            else { localStorage.removeItem('rfof_oauth_client_id_google'); }
-            if (ms) { localStorage.setItem('rfof_oauth_client_id_microsoft', ms); }
-            else { localStorage.removeItem('rfof_oauth_client_id_microsoft'); }
-            if (elements.oauthClientIdStatus) {
-                elements.oauthClientIdStatus.textContent =
-                    '✅ Client-IDs gespeichert. OAuth2-Buttons sind jetzt aktiv.';
-            }
         });
 
         elements.loginForm.addEventListener('submit', (event) => {
