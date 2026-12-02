@@ -38,6 +38,7 @@ Die TON-Connect-Oberfläche und die Contract-Beispiele benötigen Node.js 22 ode
 neuer. Der Tact-Quelltext ist nur eine Referenz und wird absichtlich nicht von
 CI kompiliert; Details und offizielle Quellen stehen in
 [`docs/TON-WORKSPACE.md`](docs/TON-WORKSPACE.md).
+Der MCP Worker benötigt Node.js 22.12.0 oder neuer.
 
 ## Abgedeckte Szenarien
 
