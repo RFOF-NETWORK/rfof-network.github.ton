@@ -31,7 +31,7 @@ values.
 
 ## Configure and deploy
 
-Requirements: Node.js 20 or newer and a Cloudflare account with Workers
+Requirements: Node.js 22.12.0 or newer and a Cloudflare account with Workers
 deployment access.
 
 ```bash
