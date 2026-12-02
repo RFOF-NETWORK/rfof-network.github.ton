@@ -7,10 +7,13 @@ Jeder Push auf den `main`-Branch löst den Workflow
 
 1. HTML/JS werden validiert.
 2. Node.js-Tests (`auth.test.mjs`) und Python-Tests laufen.
-3. Einfache Security-/Lint-Checks laufen mit.
-4. Bei Erfolg wird die fertige Site als Pages-Artefakt hochgeladen und
+3. React TON Connect wird gebaut; Tolk/FunC-Beispiele werden kompiliert und
+   zusätzliche Python-/Rust-Checks laufen.
+4. Einfache Security-/Lint-Checks laufen mit.
+5. Bei Erfolg wird die fertige Site samt React-App unter `/ton-connect/` als
+   Pages-Artefakt hochgeladen und
    automatisch deployed.
-5. Nach Deploy folgt ein Health-Check der Live-URL.
+6. Nach Deploy folgt ein Health-Check der Live-URL.
 
 **Live-URL:**
 ```
@@ -36,10 +39,23 @@ Im GitHub-Repository → **Actions** → **Deploy Docs and Demo to GitHub Pages*
 Für den reinen Front-end-Build werden keine Secrets benötigt.
 Python-Module (Auth, Web3) benötigen `.env` – siehe `.env.example`.
 
+The read-only MCP/RPC Worker in `services/mcp/` is a separate Cloudflare
+deployment. It needs operator-provided HTTPS RPC endpoints and Cloudflare's
+secret store for provider credentials and its required MCP bearer token. No
+endpoint, token, or Cloudflare account details
+are committed. See [`docs/MCP-RPC.md`](docs/MCP-RPC.md) for configuration and
+security requirements.
+
 ## Voraussetzungen
 
 | Tool | Version |
 |------|---------|
-| Node.js | ≥ 18 |
+| Node.js | ≥ 22 |
 | Python | ≥ 3.11 |
+| Rust | stable |
 | pip-Pakete | siehe `requirements.txt` |
+
+Die TON Connect-App und die Contract-Beispiele brauchen keine CI-Secrets und
+führen keine Wallet-Transaktionen aus. Der Tact-Compiler ist wegen des
+upstream-Deprecated-Status und seiner ungepatchten Audit-Funde nicht Teil des
+Builds; siehe [`docs/TON-WORKSPACE.md`](docs/TON-WORKSPACE.md).

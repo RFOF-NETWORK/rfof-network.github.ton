@@ -50,6 +50,8 @@ venv/
 ENV/
 env/
 .venv
+node_modules/
+target/
 
 # IDE
 .vscode/

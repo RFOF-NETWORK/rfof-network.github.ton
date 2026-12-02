@@ -27,8 +27,10 @@
 - **CSRF-Schutz**: Jede Sitzung erhält ein CSRF-Token; Logout erfordert
   dessen Vorlage.
 - **XSS-Prävention**: Benutzernamen werden vor Verarbeitung sanitiert.
-- **OAuth2-Demo mit Callback-State**: GitHub/Google/Microsoft nutzen
-  einen validierten `state`-Wert für den simulierten Callback-Flow.
+- **OAuth2 fail-closed**: Clientseitige Callback-Simulation wurde entfernt.
+  Provider-Codes werden ohne serverseitigen Token-Austausch nicht akzeptiert.
+- **MCP/RPC read-only**: Der Worker erlaubt ausschließlich feste Statusmethoden,
+  erzwingt HTTPS-Upstream-URLs, Zeit-/Größenlimits und Origin-/Host-Prüfungen.
 - **HTTPS only**: GitHub Pages liefert ausschließlich über HTTPS aus.
 - **Audit-Logging**: Alle Auth-Ereignisse werden mit Zeitstempel
   protokolliert.
@@ -46,4 +48,5 @@ Bitte eine **private** GitHub-Security-Advisory an dieses Repository
 > Für eine echte Produktionsumgebung sollte das Passwort-Hashing
 > **ausschließlich serverseitig** (z. B. mit Argon2id) erfolgen.
 > Das Front-end-Hashing dient der Demonstration, ersetzt aber kein
-> serverseitiges Hashing.
+> serverseitiges Hashing. Lokale Konten, Rollen und Sitzungen sind keine
+> serverseitige Zugriffskontrolle.

@@ -22,7 +22,18 @@ Dann in `.env` mindestens `JWT_SECRET` setzen.
 ```bash
 python3 test_tokenizers.py
 python3 test_security_web3.py
+python3 -m unittest discover -s tools -p 'test_*.py'
+cargo test --manifest-path tools/rust/repo-update/Cargo.toml
 ```
+
+## TON / Polyglot Workspace
+
+The React TON Connect starter, Tolk/FunC compiler examples, Tact compatibility
+note, and Python/Rust repository tools are documented in
+[`TON-WORKSPACE.md`](TON-WORKSPACE.md).
+
+The separately deployed read-only MCP/RPC Worker, its provider configuration,
+and security limits are documented in [`MCP-RPC.md`](MCP-RPC.md).
 
 ---
 
@@ -36,6 +47,9 @@ python3 test_security_web3.py
 - `verify_jwt(token, secret)`
 - `build_google_oauth2(...)`
 - `build_github_oauth2(...)`
+
+These are configuration helpers, not a deployed OAuth callback or identity
+provider integration. See [`OAUTH2-SETUP.md`](../OAUTH2-SETUP.md).
 
 ## Cryptography (`crypto_utils.py`)
 

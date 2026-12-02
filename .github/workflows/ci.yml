@@ -47,3 +47,87 @@ jobs:
       - name: Failure message
         if: failure()
         run: echo "❌ Mindestens ein Test ist fehlgeschlagen."
+
+  ton-connect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install TON Connect app dependencies
+        run: npm ci --prefix apps/ton-connect
+
+      - name: Audit TON Connect app dependencies
+        run: npm audit --prefix apps/ton-connect --audit-level=high
+
+      - name: Lint and build TON Connect app
+        run: |
+          npm run lint --prefix apps/ton-connect
+          npm run build --prefix apps/ton-connect
+
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install contract compiler dependencies
+        run: npm ci --prefix contracts
+
+      - name: Audit contract compiler dependencies
+        run: npm audit --prefix contracts --audit-level=high
+
+      - name: Compile Tolk and FunC examples
+        run: npm run compile --prefix contracts
+
+  repository-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Test Python GitHub repository CLI
+        run: python -m unittest discover -s tools -p 'test_*.py'
+
+      - name: Test Rust GitHub repository updater
+        run: cargo test --locked --manifest-path tools/rust/repo-update/Cargo.toml
+
+  mcp-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: services/mcp/package-lock.json
+
+      - name: Install MCP Worker dependencies
+        run: npm ci --prefix services/mcp
+
+      - name: Audit MCP Worker dependencies
+        run: npm audit --prefix services/mcp --audit-level=high
+
+      - name: Test MCP and RPC status handlers
+        run: npm test --prefix services/mcp
+
+      - name: Bundle Cloudflare Worker
+        run: npm run deploy --prefix services/mcp -- --dry-run

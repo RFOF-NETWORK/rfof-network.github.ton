@@ -17,24 +17,43 @@ Mit eigener Python Paket Reihe v0.1.0 **multi_spark_tokenizer_python_paket**
 - 🔐 Security-Policy: [`SECURITY.md`](SECURITY.md)
 - 🔑 OAuth2 Setup: [`OAUTH2-SETUP.md`](OAUTH2-SETUP.md)
 - 🧪 Testing Guide: [`TESTING.md`](TESTING.md)
+- ⚡ TON and polyglot workspace: [`docs/TON-WORKSPACE.md`](docs/TON-WORKSPACE.md)
+- 🔌 Read-only MCP/RPC Worker: [`docs/MCP-RPC.md`](docs/MCP-RPC.md)
 
-## ABC Finale Auth-Demo
+## Prototype capabilities and limits
 
-- OAuth2 Buttons für **GitHub, Google, Microsoft** (Demo-Flow mit Callback-Handler vorbereitet)
-- Fallback **System Account** (Registrieren + Login)
-- Dual-Session-Handling (OAuth2 oder System Account) mit einheitlichem Logout
+- Browser-only **System Account prototype** (local data; not production authentication)
+- GitHub/Google/Microsoft login buttons fail closed until a server-side OAuth backend is configured
 - AES-256-GCM Secure Note, SHA256→SHA512 Passwort-Flow, Lockout, Audit Logs
 - Admin Panel mit User-Überblick und Export-Funktionen
 - **PRAIAI Chat UI** im Frontend mit lokaler Antwort-Engine (Demo, kein externer API-Key nötig)
 - Rollen-Quota für Chat: **Admin unbegrenzt**, **User mit Tageslimit** (Nachrichten/Tokens)
 - Silent-Autonomy-Hinweise für erkannte Themen (z. B. Wallet/Admin/Security/Tokenizer)
 
+The static site is not a production identity, profile, wallet-custody, bridge,
+or blockchain-node service. The separate MCP Worker exposes read-only status
+calls only and must be deployed/configured independently; it does not sign or
+broadcast transactions.
+
 ## Schneller Test
 
 ```bash
 node --test auth.test.mjs
+npm ci --prefix services/mcp
+npm test --prefix services/mcp
 python test_tokenizers.py
+python -m unittest discover -s tools -p 'test_*.py'
+cargo test --manifest-path tools/rust/repo-update/Cargo.toml
+npm ci --prefix apps/ton-connect
+npm run build --prefix apps/ton-connect
+npm ci --prefix contracts
+npm run compile --prefix contracts
 ```
+
+The TON Connect React app and isolated Tolk/FunC compiler examples are described
+in [`docs/TON-WORKSPACE.md`](docs/TON-WORKSPACE.md). The Tact example is
+reference-only because upstream has deprecated Tact; its compiler is not
+installed in CI.
 
 # Mein Tokenizer-Projekt
 

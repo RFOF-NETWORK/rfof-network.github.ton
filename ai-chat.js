@@ -211,7 +211,7 @@ function buildResponse(normInput, ctx) {
 
     // OAuth / Login
     if (contains('oauth', 'login', 'anmelden', 'github login', 'google login', 'microsoft login', 'einloggen')) {
-        return `🔐 **OAuth2 Login:**\n\nRFOF unterstützt echte OAuth2-Integration:\n• GitHub OAuth2\n• Google OAuth2\n• Microsoft OAuth2\n\nSo konfigurierst du es:\n1. Erstelle eine OAuth-App beim Provider\n2. Trage die Client-ID in RFOF-Einstellungen → OAuth ein\n3. Registriere als Redirect-URI:\n   \`https://RFOF-NETWORK.github.io/rfof-network.github.ton/\`\n\nDann funktioniert echtes OAuth2-Login!`;
+        return `🔐 **Provider-Login:**\n\nGitHub-, Google- und Microsoft-Login sind derzeit nicht aktiviert. Die statische Seite hat keinen serverseitigen OAuth-Codeaustausch. Provider-Codes werden nicht als Identität akzeptiert. Richte erst einen HTTPS-Callback mit serverseitigen Secrets, State-/PKCE-Prüfung und sicherer Session-Verwaltung ein; speichere keine Secrets im Browser.`;
     }
 
     // Help
