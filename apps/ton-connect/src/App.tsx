@@ -3,7 +3,8 @@ import './App.css'
 
 function App() {
   const wallet = useTonWallet()
-  const network = wallet?.account.chain === '-239' ? 'Mainnet' : 'Testnet'
+  const chain = wallet?.account.chain
+  const network = chain === '-239' ? 'Mainnet' : chain === '-3' ? 'Testnet' : 'Unknown'
 
   return (
     <main className="app-shell">

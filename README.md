@@ -17,6 +17,7 @@ Mit eigener Python Paket Reihe v0.1.0 **multi_spark_tokenizer_python_paket**
 - 🔐 Security-Policy: [`SECURITY.md`](SECURITY.md)
 - 🔑 OAuth2 Setup: [`OAUTH2-SETUP.md`](OAUTH2-SETUP.md)
 - 🧪 Testing Guide: [`TESTING.md`](TESTING.md)
+- ⚡ TON and polyglot workspace: [`docs/TON-WORKSPACE.md`](docs/TON-WORKSPACE.md)
 
 ## ABC Finale Auth-Demo
 
@@ -34,7 +35,18 @@ Mit eigener Python Paket Reihe v0.1.0 **multi_spark_tokenizer_python_paket**
 ```bash
 node --test auth.test.mjs
 python test_tokenizers.py
+python -m unittest discover -s tools -p 'test_*.py'
+cargo test --manifest-path tools/rust/repo-update/Cargo.toml
+npm ci --prefix apps/ton-connect
+npm run build --prefix apps/ton-connect
+npm ci --prefix contracts
+npm run compile --prefix contracts
 ```
+
+The TON Connect React app and isolated Tolk/FunC compiler examples are described
+in [`docs/TON-WORKSPACE.md`](docs/TON-WORKSPACE.md). The Tact example is
+reference-only because upstream has deprecated Tact; its compiler is not
+installed in CI.
 
 # Mein Tokenizer-Projekt
 

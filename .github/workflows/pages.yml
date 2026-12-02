@@ -82,9 +82,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build TON Connect app
+        run: |
+          npm ci --prefix apps/ton-connect
+          npm run build --prefix apps/ton-connect
+
       - name: Build static site
         run: |
-          mkdir -p site/docs
+          mkdir -p site/docs site/ton-connect
           cp index.html site/index.html
           cp auth.js site/auth.js
           cp wallet-core.js site/wallet-core.js
@@ -98,6 +108,7 @@ jobs:
           cp DEPLOYMENT.md site/DEPLOYMENT.md
           cp SECURITY.md site/SECURITY.md
           cp docs/* site/docs/
+          cp -R apps/ton-connect/dist/. site/ton-connect/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

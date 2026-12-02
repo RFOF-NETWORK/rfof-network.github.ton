@@ -1,0 +1,92 @@
+# TON and polyglot workspace
+
+This repository now includes a small, documentation-led starter for TON wallet
+connection, contract compiler checks, and repository maintenance tools. The
+examples are deliberately isolated from the existing static demo and are not
+production contracts or a token/bridge implementation.
+
+## Components
+
+| Path | Purpose | Local check |
+|---|---|---|
+| `apps/ton-connect/` | React + TypeScript wallet connection UI | `npm ci && npm run lint && npm run build` |
+| `contracts/tolk/` | Current Tolk compiler smoke example | `npm ci && npm run compile:tolk` in `contracts/` |
+| `contracts/func/` | FunC compatibility compiler smoke example | `npm ci && npm run compile:func` in `contracts/` |
+| `contracts/tact/` | Tact legacy reference source | See the Tact status below |
+| `tools/github_repo.py` | Safe public GitHub clone and fast-forward CLI | `python -m unittest discover -s tools -p 'test_*.py'` |
+| `tools/rust/repo-update/` | Rust host-side GitHub clone updater | `cargo test --manifest-path tools/rust/repo-update/Cargo.toml` |
+
+CI checks the React build, compiles the Tolk and FunC examples, audits the
+installed Node dependencies, and runs the Python and Rust tests. GitHub Pages
+deploys the React app beneath `/ton-connect/` and publishes its manifest and
+PNG icon with the built assets.
+
+## TON Connect behavior and setup
+
+The React app uses the official `@tonconnect/ui-react` provider and
+`TonConnectButton`. The public manifest is
+`apps/ton-connect/public/tonconnect-manifest.json`; it points to this site's
+HTTPS GitHub Pages URL and to a 180 × 180 PNG icon. The manifest must remain
+publicly reachable without authentication. If the repository owner or Pages
+URL changes, update the manifest URL, icon URL, and Vite base path together.
+
+The sample requires an explicit wallet connection, disables SDK analytics, and
+only displays wallet-provided public account details. It does not sign messages,
+send transactions, deploy contracts, or request a seed phrase. CI does not need
+a wallet, signing key, or blockchain credentials.
+
+The earlier GitHub App/profile messages are not configured by this starter:
+the GitHub App installation flow still requires the operator's public App slug,
+and profile load/save still requires a deployed HTTPS API. Neither an App slug
+nor a backend endpoint is invented or committed here. Keep App secrets and
+profile credentials server-side.
+
+Likewise, this workspace does not implement Spider Cloud/InterBOxSpiderWeb,
+TON-Coin token operations, or a TGRAM bridge. Those require the canonical
+contract addresses, bridge/API protocol, network configuration, and security
+requirements; a wallet-connect button is not a bridge or blockchain
+integration.
+
+## Contracts and language status
+
+The TON documentation recommends Tolk for new smart contracts and describes
+Acton as the higher-level build/test workflow. This repository uses the
+official Node/WASM Tolk compiler for a deterministic smoke check; use
+[Acton's installation](https://ton-blockchain.github.io/acton/docs/installation)
+and [CI guide](https://ton-blockchain.github.io/acton/docs/ci-setup) when
+building a complete contract project.
+
+FunC remains in the workspace only as a compiler-checked compatibility
+example. Tact is retained as a reference source because the requested
+ecosystem included it, but the upstream Tact compiler project currently marks
+the language deprecated and recommends Tolk. Its current npm package also
+produced high-severity dependency audit findings without an available
+compatible fix in this workspace. The Tact compiler is therefore not installed
+or run in CI; check upstream support and audit dependencies before maintaining
+legacy Tact contracts.
+
+None of the sample contracts is audited, tested in a blockchain emulator, or
+safe to deploy. Rust is used for host-side repository tooling only; this
+workspace does not claim that Rust compiles TON contracts.
+
+## GitHub repository tools
+
+The Python CLI accepts public HTTPS URLs on the exact `github.com` host. Its
+clone command passes arguments directly to Git, without a shell. The update
+command checks the existing worktree and origin, then runs `git pull
+--ff-only`, so it never creates a merge commit for divergent histories. The
+Rust CLI provides the same fast-forward-only update behavior for a local
+GitHub-origin worktree. Neither tool implements GitHub App installation or
+private-repository authentication.
+
+## Official documentation
+
+- [TON smart-contract overview and language recommendations](https://docs.ton.org/contracts/overview)
+- [TON Connect getting started and manifest](https://docs.ton.org/applications/ton-connect/get-started)
+- [TON Connect React SDK](https://github.com/ton-connect/sdk/tree/main/packages/ui-react)
+- [Tolk compiler Node/WASM wrapper](https://github.com/ton-blockchain/tolk-js)
+- [Acton install](https://ton-blockchain.github.io/acton/docs/installation) · [Acton CI](https://ton-blockchain.github.io/acton/docs/ci-setup)
+- [FunC overview](https://docs.ton.org/languages/func/overview) · [FunC Node/WASM compiler](https://github.com/ton-community/func-js)
+- [Tact compiler status and installation](https://github.com/tact-lang/tact)
+- [React documentation](https://react.dev/learn) · [Vite guide](https://vite.dev/guide/)
+- [Rust Cargo book](https://doc.rust-lang.org/cargo/)

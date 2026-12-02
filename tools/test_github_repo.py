@@ -18,7 +18,7 @@ class GitHubRepositoryTests(unittest.TestCase):
         for url in (
             "http://github.com/example/project",
             "https://github.com.evil.example/example/project",
-            "******github.com/example/project",
+            "https://user@github.com/example/project",
             "https://github.com/example/project/tree/main",
         ):
             with self.subTest(url=url), self.assertRaises(ValueError):

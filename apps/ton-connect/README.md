@@ -1,32 +1,31 @@
-# React + TypeScript + Vite
+# TON Connect React starter
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This app is a small React and TypeScript example using the official
+[`@tonconnect/ui-react`](https://github.com/ton-connect/sdk/tree/main/packages/ui-react)
+provider and wallet button.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The app is also built and checked with:
+
+```bash
+npm run lint
+npm run build
+```
+
+The TON Connect manifest is in `public/tonconnect-manifest.json`; its public
+HTTPS URL and PNG icon must be deployed together. The Vite base path is set for
+the repository's GitHub Pages site at `/rfof-network.github.ton/ton-connect/`.
+
+The demo requires an explicit wallet connection, disables SDK analytics, and
+only displays the wallet address and network. It does not request signatures or
+send transactions. Do not add wallet seed phrases, private keys, or signing
+secrets to the frontend or CI.
+
+See [`../../docs/TON-WORKSPACE.md`](../../docs/TON-WORKSPACE.md) for the full
+workspace layout and official documentation links.

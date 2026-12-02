@@ -79,16 +79,14 @@ mod tests {
         assert!(is_github_https_remote(
             "https://github.com/example/project.git"
         ));
-        assert!(is_github_https_remote(
-            "https://github.com/example/project"
-        ));
+        assert!(is_github_https_remote("https://github.com/example/project"));
     }
 
     #[test]
     fn rejects_other_hosts_credentials_and_extra_paths() {
         for remote in [
             "https://github.com.evil.example/example/project",
-            "******github.com/example/project",
+            "https://user@github.com/example/project",
             "https://example.com/example/project",
             "https://github.com/example/project/tree/main",
         ] {
