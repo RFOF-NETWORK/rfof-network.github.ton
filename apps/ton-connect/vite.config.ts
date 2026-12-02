@@ -3,5 +3,6 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/rfof-network.github.ton/ton-connect/',
   plugins: [react()],
 })

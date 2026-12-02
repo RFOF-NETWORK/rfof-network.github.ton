@@ -1,0 +1,14 @@
+{
+  "name": "rfof-ton-contract-examples",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "compile:tolk": "mkdir -p ../build/ton && tolk-js --output-json ../build/ton/empty-tolk.json tolk/empty.tolk",
+    "compile:func": "mkdir -p ../build/ton && func-js --boc ../build/ton/empty-func.boc func/empty.fc",
+    "compile": "npm run compile:tolk && npm run compile:func"
+  },
+  "devDependencies": {
+    "@ton-community/func-js": "^0.11.0",
+    "@ton/tolk-js": "^1.5.0"
+  }
+}
