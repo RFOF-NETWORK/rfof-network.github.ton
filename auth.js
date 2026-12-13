@@ -307,6 +307,48 @@ export class AuthManager {
 
     clearSession() {
         this.storage.removeItem(SESSION_KEY);
+        this._rfofUnplug();
+    }
+
+    // RFOF Connect Kopplung: dieselbe Session-Sprache wie alle RFOF-Frontends.
+    // Config kommt optional über globalThis.__RFOF_CONNECT_CONFIG__
+    // ({ nodeUrl, boxUrl, timeoutMs }); ohne Config bleibt der Hub voll funktionsfähig.
+    async _rfofConnectInstance() {
+        try {
+            const mod = await import('./rfof-connect.js');
+            if (!this._rfofConnect) {
+                const config = (typeof globalThis !== 'undefined' && globalThis.__RFOF_CONNECT_CONFIG__) || {};
+                if (!config.nodeUrl && !config.boxUrl) return null;
+                this._rfofConnect = mod.createRfofConnect({
+                    nodeUrl: config.nodeUrl,
+                    boxUrl: config.boxUrl,
+                    timeoutMs: config.timeoutMs,
+                    storage: this.storage
+                });
+            }
+            return this._rfofConnect;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    async _rfofPlug(username) {
+        try {
+            const connect = await this._rfofConnectInstance();
+            if (!connect) return;
+            await connect.ensureSession({ identity: username });
+            this._appendLog('RFOF_PLUG', 'success', username, 'einheitliche RFOF-Session hergestellt');
+        } catch (err) {
+            this._appendLog('RFOF_PLUG', 'failure', username, 'RFOF-Node nicht erreichbar - Hub laeuft weiter');
+        }
+    }
+
+    _rfofUnplug() {
+        try {
+            if (this._rfofConnect) {
+                void this._rfofConnect.logout();
+            }
+        } catch (err) {}
     }
 
     _appendLog(action, status, username, details = '') {
@@ -342,6 +384,7 @@ export class AuthManager {
             expiresAt: timestamp + this.sessionTimeoutMs
         };
         this.storage.setItem(SESSION_KEY, JSON.stringify(session));
+        void this._rfofPlug(user.username);
         return session;
     }
 

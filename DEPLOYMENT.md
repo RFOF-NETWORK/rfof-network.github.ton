@@ -59,3 +59,24 @@ Die TON Connect-App und die Contract-Beispiele brauchen keine CI-Secrets und
 führen keine Wallet-Transaktionen aus. Der Tact-Compiler ist wegen des
 upstream-Deprecated-Status und seiner ungepatchten Audit-Funde nicht Teil des
 Builds; siehe [`docs/TON-WORKSPACE.md`](docs/TON-WORKSPACE.md).
+
+## RFOF Connect (Session-Kopplung)
+
+Der Hub ist über `rfof-connect.js` mit dem Zentrum gekoppelt: nach jedem
+erfolgreichen Login entsteht parallel die einheitliche RFOF-Session
+(`rfof.connect.v1`), beim Logout wird sie serverseitig beendet. Aktivieren
+mit einer Zeile vor dem AuthManager-Load:
+
+```html
+<script>
+  globalThis.__RFOF_CONNECT_CONFIG__ = {
+    nodeUrl: "https://<rfof-node>/",   // direkt ...
+    // boxUrl: "https://<tgram>/api/rfof", // ... oder durch die TGRAM-Kabel-Box
+    timeoutMs: 8000
+  };
+</script>
+```
+
+Ohne Config bleibt der Hub voll funktionsfähig (Serverless parallel, wie
+gehabt); ist die Node nicht erreichbar, loggt der Hub `RFOF_PLUG failure`
+und läuft weiter.
